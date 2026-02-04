@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>360 Video Player</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: black; font-family: sans-serif; }
+        canvas { display: block; }
+
+        /* Overlay for "Click to Start" to satisfy browser autoplay policies */
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            z-index: 10;
+            cursor: pointer;
+        }
+        #button {
+            border: 2px solid white;
+            padding: 20px 40px;
+            font-size: 20px;
+            text-transform: uppercase;
+            border-radius: 5px;
+            background: rgba(0,0,0,0.5);
+        }
+    </style>
+
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/"
+          }
+        }
+    </script>
+</head>
+
+<body>
+
+<div id="overlay">
+    <div id="button">Play 360 Video</div>
+</div>
+
+<video
+        id="video"
+        src="http://127.0.0.1:8080/360.mp4"
+        crossorigin="anonymous"
+        muted
+        loop
+        playsinline
+        style="display:none">
+</video>
+
+<script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    // 1. Setup Scene
+    const scene = new THREE.Scene();
+
+    // 2. Setup Camera
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      window.innerWidth / window.innerHeight,
+      1,
+      1100
+    );
+    // User sits inside the sphere
+    camera.position.set(0, 0, 0.1);
+
+    // 3. Setup Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(window.devicePixelRatio); // Sharper on mobile
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // 4. Setup Video Texture
+    const video = document.getElementById("video");
+    const texture = new THREE.VideoTexture(video);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+
+    // 5. Create Sphere
+    const geometry = new THREE.SphereGeometry(500, 60, 40);
+    // Invert the geometry on the X-axis so that all of the faces point inward
+    geometry.scale(-1, 1, 1);
+
+    const material = new THREE.MeshBasicMaterial({ map: texture });
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    // 6. Controls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    // Negative speed gives "drag the world" feel, Positive gives "drag camera" feel
+    controls.rotateSpeed = -0.3;
+    controls.enableDamping = true; // Smooths the movement
+    controls.dampingFactor = 0.05;
+
+    // 7. Handle Window Resize (Critical for mobile rotation)
+    window.addEventListener('resize', onWindowResize, false);
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // 8. Animation Loop
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update(); // Required if damping is enabled
+      renderer.render(scene, camera);
+    }
+
+    // 9. Start Logic
+    const overlay = document.getElementById('overlay');
+
+    overlay.addEventListener('click', async () => {
+        try {
+            overlay.style.display = 'none';
+            await video.play();
+            animate();
+        } catch (e) {
+            console.error("Video failed to play:", e);
+            overlay.innerText = "Error loading video";
+        }
+    });
+
+</script>
+</body>
+</html>
