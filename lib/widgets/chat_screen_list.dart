@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'agent_chat_screen.dart';
+import 'friend_chat_screen.dart';
+
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
 
@@ -12,7 +15,6 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
 
-  // 1. UPDATED DATA: Added 'type' field (FRIEND or AGENT)
   final List<Map<String, String>> _allChats = [
     {
       "name": "Alex Murphy",
@@ -25,7 +27,7 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
       "name": "TBO Support Agent",
       "lastMsg": "Your refund has been processed.",
       "time": "5m ago",
-      "img": "https://i.pravatar.cc/150?img=60", // Agent avatar
+      "img": "https://i.pravatar.cc/150?img=60",
       "type": "AGENT"
     },
     {
@@ -71,7 +73,6 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
     super.dispose();
   }
 
-  // Filter logic based on Search Query AND Type
   List<Map<String, String>> _getFilteredChats(String type) {
     return _allChats.where((chat) {
       final matchesType = chat['type'] == type;
@@ -97,7 +98,6 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
             onPressed: () {},
           ),
         ],
-        // 2. Tab Bar in AppBar
         bottom: TabBar(
           controller: _tabController,
           labelColor: Colors.blue,
@@ -113,7 +113,7 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
       ),
       body: Column(
         children: [
-          // 3. Shared Search Box
+          // Search Box
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Container(
@@ -138,7 +138,7 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
             ),
           ),
 
-          // 4. Tab Views
+          // Tab Views
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -186,7 +186,28 @@ class _ChatListScreenState extends State<ChatListScreen> with SingleTickerProvid
 
         return ListTile(
           onTap: () {
-            // Navigate to individual chat screen
+            // --- UPDATED NAVIGATION LOGIC ---
+            if (isAgent) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AgentChatScreen(
+                    agentName: chat['name']!,
+                    agentImage: chat['img']!,
+                  ),
+                ),
+              );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => FriendChatScreen(
+                    friendName: chat['name']!,
+                    friendImage: chat['img']!,
+                  ),
+                ),
+              );
+            }
           },
           leading: Stack(
             children: [

@@ -77,7 +77,7 @@ class _Video360PlayerState extends State<Video360Player> {
           },
         ),
       )
-      ..loadRequest(Uri.parse('https://zvibe.s3.ap-south-1.amazonaws.com/360/stereo_player_tb.html?w=1.0.3'));
+      ..loadRequest(Uri.parse('https://zvibe.s3.ap-south-1.amazonaws.com/360/stereo_player_tb.html?w=1.0.4'));
 
     this.controller = controller;
   }
